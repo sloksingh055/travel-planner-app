@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Travel Planner</title>
+<style>body{font-family:system-ui,sans-serif;background:#ecfeff;padding:32px}main{max-width:760px;margin:auto}input,textarea{padding:11px;border-radius:8px;border:1px solid #67e8f9;margin:4px}button{background:#0891b2;color:#fff;border:0;padding:11px 18px;border-radius:8px;font-weight:700;cursor:pointer}.day{background:#fff;padding:16px;border-radius:12px;margin:14px 0}.note{color:#b45309}</style></head>
+<body><main><h1>Travel Planner</h1><p class="note">A sample trip is preloaded (labelled SAMPLE). Your changes save in this browser only.</p>
+<input id="place" placeholder="Place"> <input id="date" type="date"> <input id="notes" placeholder="Notes"> <button onclick="add()">Add stop</button>
+<div id="list"></div></main>
+<script>
+const KEY='travelPlanner';
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v)return v}catch(e){}return[{place:'SAMPLE: Jaipur',date:'2027-01-10',notes:'Sample stop - Hawa Mahal'},{place:'SAMPLE: Udaipur',date:'2027-01-12',notes:'Sample stop - lake view'}]}
+function save(v){localStorage.setItem(KEY,JSON.stringify(v))}
+function render(){const items=load().slice().sort((a,b)=>a.date.localeCompare(b.date));const groups={};items.forEach((it,i)=>{(groups[it.date]=groups[it.date]||[]).push(it)});const el=document.getElementById('list');el.innerHTML='';Object.keys(groups).sort().forEach(date=>{const d=document.createElement('div');d.className='day';d.innerHTML='<h3>'+date+'</h3>';groups[date].forEach(it=>{const p=document.createElement('p');p.textContent=it.place+' - '+it.notes+' ';const b=document.createElement('button');b.textContent='Delete';b.onclick=()=>{save(load().filter(x=>!(x.place===it.place&&x.date===it.date&&x.notes===it.notes)));render()};p.appendChild(b);d.appendChild(p)});el.appendChild(d)});if(!items.length)el.innerHTML='<p>No stops yet.</p>'}
+function add(){const place=document.getElementById('place').value.trim(),date=document.getElementById('date').value,notes=document.getElementById('notes').value.trim();if(!place||!date)return alert('Enter place and date');const v=load();v.push({place,date,notes});save(v);render()}
+if(!localStorage.getItem(KEY))save(load());
+render();
+</script></body></html>
